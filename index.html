@@ -1,540 +1,229 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة المؤشرات الذكية للطلاب والطالبات – التوجيه الطلابي</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS (XLSX) CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#F5F3FF',
-                            100: '#EDE9FE',
-                            500: '#7C3AED',
-                            600: '#6D28D9',
-                            700: '#5B21B6',
-                            800: '#4C1D95',
-                            900: '#3B2F63'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
-        body { font-family: 'Cairo', sans-serif; background-color: #F8F7FC; color: #1E293B; }
-        .tab-content { display: none !important; }
-        .tab-content.active { display: block !important; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المؤشرات الذكية | التوجيه الطلابي</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+:root{--purple:#7653a6;--deep:#49366d;--pale:#f4effb;--line:#e9e2f1}
+*{box-sizing:border-box}body{font-family:Cairo,sans-serif;background:#f8f7fb;color:#29243a}
+button,input,select,textarea{font:inherit}
+.nav-btn{padding:.65rem .9rem;border-radius:.75rem;font-size:.82rem;font-weight:700;white-space:nowrap;color:#66577b;background:#f5f1fa}
+.nav-btn.active,.nav-btn:hover{background:#6d5195;color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:1rem;box-shadow:0 3px 14px #3b24500a}
+.field{width:100%;border:1px solid #ded6e8;border-radius:.7rem;padding:.65rem .75rem;background:white;outline:none;font-size:.85rem}
+.field:focus{border-color:#8d6bb6;box-shadow:0 0 0 3px #8d6bb622}
+.btn{padding:.65rem 1rem;border-radius:.7rem;font-size:.82rem;font-weight:700}
+.btn-primary{background:#6d5195;color:white}.btn-primary:hover{background:#594078}
+.btn-light{background:#f1edf7;color:#5b4776}.btn-danger{background:#fff0f0;color:#b42332}
+.btn-success{background:#eaf8ef;color:#187344}
+.tab{display:none}.tab.active{display:block}
+.badge{display:inline-flex;align-items:center;padding:.22rem .55rem;border-radius:99px;font-size:.72rem;font-weight:700}
+.green{background:#e8f7ee;color:#187344}.yellow{background:#fff6df;color:#946200}.red{background:#ffeded;color:#b42332}
+table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:.75rem;text-align:right;border-bottom:1px solid #eee9f3;font-size:.78rem;vertical-align:middle}th{background:#f7f4fa;color:#66577b;font-weight:800}
+.modal-back{position:fixed;inset:0;background:#21172d88;z-index:80;display:none;align-items:center;justify-content:center;padding:1rem}.modal-back.show{display:flex}
+.modal{background:white;width:min(900px,100%);max-height:92vh;overflow:auto;border-radius:1.2rem;padding:1.2rem}
+.kpi{padding:1.1rem;border-radius:1rem;background:white;border:1px solid var(--line)}
+.small{font-size:.75rem;color:#82788f}
+@media print{header,.no-print,footer,.nav-btn{display:none!important}.tab{display:none!important}.tab.active{display:block!important}.panel{box-shadow:none;border:1px solid #ddd}body{background:white}}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen">
+<header class="sticky top-0 z-40 text-white shadow-md" style="background:#49366d">
+ <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+  <div><h1 class="font-extrabold text-lg">لوحة المؤشرات الذكية للطلاب والطالبات</h1><p class="text-xs text-purple-100">التوجيه الطلابي | التحليل والمتابعة والإرشاد</p></div>
+  <div class="flex flex-wrap gap-2 no-print" id="nav">
+   <button class="nav-btn active" data-tab="dashboard">الرئيسية</button>
+   <button class="nav-btn" data-tab="students">سجل الطلاب</button>
+   <button class="nav-btn" data-tab="import">البيانات وExcel</button>
+   <button class="nav-btn" data-tab="guidance">المساعد الإرشادي</button>
+   <button class="nav-btn" data-tab="plans">خطط التدخل</button>
+   <button class="nav-btn" data-tab="reports">التقارير</button>
+   <button class="nav-btn" data-tab="settings">الإعدادات</button>
+  </div>
+ </div>
+</header>
+<main class="max-w-7xl mx-auto p-4 md:p-6 space-y-5">
+ <div class="panel p-3 flex flex-wrap items-center justify-between gap-3 no-print">
+  <div><div class="font-bold text-sm" id="welcome">مرحباً بك</div><div class="small">الحفظ تلقائي على هذا الجهاز والمتصفح</div></div>
+  <div class="flex gap-2 items-center"><span class="small">الدور الحالي:</span><select id="roleSelect" class="field !w-auto !py-2"><option value="counselor">الموجه الطلابي</option><option value="principal">مديرة المدرسة</option></select><button class="btn btn-light" onclick="showRoleInfo()">الصلاحيات</button></div>
+ </div>
 
-    <!-- Header -->
-    <header class="bg-primary-900 text-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <div class="bg-primary-700 p-2.5 rounded-xl shadow-inner">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold">لوحة المؤشرات الذكية للطلاب والطالبات</h1>
-                    <p class="text-xs text-primary-200">التوجيه الطلابي – نظام التحليل والمتابعة والإرشاد</p>
-                </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 overflow-x-auto max-w-full py-1">
-                <button onclick="switchTab('dashboard')" class="nav-btn bg-primary-700 hover:bg-primary-600 px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap">لوحة المؤشرات</button>
-                <button onclick="switchTab('import')" class="nav-btn bg-primary-700 hover:bg-primary-600 px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap">استيراد البيانات</button>
-                <button onclick="switchTab('students')" class="nav-btn bg-primary-700 hover:bg-primary-600 px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap">سجل الطلاب</button>
-                <button onclick="switchTab('guidance')" class="nav-btn bg-primary-700 hover:bg-primary-600 px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap">المساعد الإرشادي</button>
-                <button onclick="switchTab('reports')" class="nav-btn bg-primary-700 hover:bg-primary-600 px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap">التقارير</button>
-            </div>
-        </div>
-    </header>
+ <section id="tab-dashboard" class="tab active space-y-5">
+  <div class="flex flex-wrap justify-between items-center gap-2"><div><h2 class="font-extrabold text-lg">الملخص الإحصائي</h2><p class="small">مؤشرات محسوبة من السجلات الحالية وليست بيانات افتراضية.</p></div><div class="flex gap-2 no-print"><button class="btn btn-light" onclick="exportBackup()">نسخة احتياطية</button><button class="btn btn-primary" onclick="openStudentForm()">＋ إضافة طالب/ة</button></div></div>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+   <div class="kpi"><div class="small">إجمالي الطلاب والطالبات</div><div id="kTotal" class="text-2xl font-extrabold mt-1">0</div></div>
+   <div class="kpi"><div class="small text-green-700">🟢 حالات مستقرة</div><div id="kGreen" class="text-2xl font-extrabold text-green-700 mt-1">0</div></div>
+   <div class="kpi"><div class="small text-yellow-700">🟡 تحتاج متابعة</div><div id="kYellow" class="text-2xl font-extrabold text-yellow-700 mt-1">0</div></div>
+   <div class="kpi"><div class="small text-red-700">🔴 تحتاج مراجعة عاجلة</div><div id="kRed" class="text-2xl font-extrabold text-red-700 mt-1">0</div></div>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-4">
+   <div class="panel p-4"><h3 class="font-bold text-sm mb-3">توزيع المؤشرات</h3><div class="h-64"><canvas id="riskChart"></canvas></div></div>
+   <div class="panel p-4"><h3 class="font-bold text-sm mb-3">توزيع الطلاب حسب الصف</h3><div class="h-64"><canvas id="gradeChart"></canvas></div></div>
+  </div>
+  <div class="panel overflow-hidden"><div class="p-4 flex justify-between"><h3 class="font-bold text-sm">الحالات التي تستدعي الانتباه</h3><span class="small" id="priorityCount">0 سجل</span></div><div class="overflow-x-auto"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الصف</th><th>الغياب</th><th>المؤشر</th><th>التصنيف</th><th>الإجراء</th></tr></thead><tbody id="priorityBody"></tbody></table></div></div>
+  <div class="panel p-4"><h3 class="font-bold text-sm mb-2">رسالة تعزيز إيجابي</h3><p class="text-sm leading-7" id="positiveMessage">تظهر هنا رسالة تشجيعية عند وجود حالات مستقرة.</p></div>
+ </section>
 
-    <!-- Main Content Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+ <section id="tab-students" class="tab space-y-4">
+  <div class="panel p-4 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-extrabold">سجل الطلاب والطالبات</h2><p class="small">يمكن الإضافة والتعديل والحذف مباشرة دون الحاجة إلى Excel.</p></div><button class="btn btn-primary no-print" onclick="openStudentForm()">＋ إضافة سجل جديد</button></div>
+  <div class="panel p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-2 no-print">
+   <input id="search" class="field" placeholder="بحث بالاسم أو الرقم" oninput="renderStudents()">
+   <select id="filterStage" class="field" onchange="renderStudents()"><option value="">كل المراحل</option><option>الطفولة المبكرة</option><option>المرحلة الابتدائية</option></select>
+   <select id="filterGrade" class="field" onchange="renderStudents()"><option value="">كل الصفوف والمستويات</option></select>
+   <select id="filterStatus" class="field" onchange="renderStudents()"><option value="">كل التصنيفات</option><option value="green">طبيعي</option><option value="yellow">يحتاج متابعة</option><option value="red">يحتاج مراجعة عاجلة</option></select>
+  </div>
+  <div class="panel overflow-hidden"><div class="overflow-x-auto"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>المرحلة</th><th>الصف/المستوى</th><th>الفصل</th><th>الغياب</th><th>التأخر</th><th>المؤشر</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="studentsBody"></tbody></table></div></div>
+ </section>
 
-        <!-- TAB 1: DASHBOARD -->
-        <div id="tab-dashboard" class="tab-content active space-y-6">
-            <div class="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex-wrap gap-2">
-                <div>
-                    <h2 class="text-base font-bold text-slate-800">الملخص الإحصائي العام</h2>
-                    <p class="text-xs text-slate-500" id="db-subtitle">إجمالي الطلاب المسجلين: 0 | التوجيه الطلابي</p>
-                </div>
-                <div class="flex gap-2">
-                    <button onclick="loadDemoData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">تحميل بيانات تجريبية</button>
-                    <button onclick="resetAllData()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-3 py-1.5 rounded-lg text-xs font-bold">مسح البيانات</button>
-                </div>
-            </div>
+ <section id="tab-import" class="tab space-y-4">
+  <div class="panel p-5 space-y-4"><h2 class="font-extrabold">إدارة البيانات وملفات Excel</h2><p class="small">يدعم استيراد XLSX وXLS وCSV. الاستيراد يضيف سجلات جديدة أو يحدث السجل المطابق للرقم التعريفي.</p>
+   <div class="grid md:grid-cols-2 gap-3">
+    <div class="border-2 border-dashed rounded-xl p-5 text-center" style="border-color:#cbb9df"><input id="excelFile" type="file" accept=".xlsx,.xls,.csv" class="block w-full text-sm"><p class="small mt-2">اختر ملف البيانات ثم اضغط استيراد.</p><button class="btn btn-primary mt-3" onclick="importExcel()">استيراد الملف</button></div>
+    <div class="bg-purple-50 rounded-xl p-5 space-y-2"><div class="font-bold text-sm">قالب البيانات</div><p class="small">الأعمدة الأساسية: الرقم_التعريفي، اسم_الطالبة، المرحلة_التعليمية، الصف_أو_المستوى، الفصل_الصفي، أيام_الغياب، مرات_التأخر، ملاحظات_المعلم.</p><button class="btn btn-light" onclick="downloadTemplate()">تحميل قالب Excel</button></div>
+   </div>
+   <div id="importStatus" class="small"></div>
+  </div>
+  <div class="panel p-5 space-y-3"><h3 class="font-bold">النسخ الاحتياطي والاستعادة</h3><p class="small">احتفظي بنسخة احتياطية دورية. النسخة المحلية ليست بديلاً عن نظام مركزي آمن متعدد الأجهزة.</p><div class="flex flex-wrap gap-2"><button class="btn btn-primary" onclick="exportBackup()">تصدير نسخة JSON</button><label class="btn btn-light cursor-pointer">استعادة نسخة JSON<input type="file" id="backupFile" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)"></label><button class="btn btn-light" onclick="exportStudentsCSV()">تصدير سجل CSV</button></div></div>
+ </section>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-500 font-bold">إجمالي الطلاب والطالبات</p>
-                        <h3 class="text-2xl font-black text-slate-800 mt-1" id="kpi-total">0</h3>
-                    </div>
-                    <div class="bg-primary-50 text-primary-600 p-3 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg></div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-emerald-600 font-bold">🟢 حالات طبيعية (مستقرة)</p>
-                        <h3 class="text-2xl font-black text-emerald-700 mt-1" id="kpi-green">0</h3>
-                    </div>
-                    <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-amber-600 font-bold">🟡 يحتاج متابعة</p>
-                        <h3 class="text-2xl font-black text-amber-700 mt-1" id="kpi-yellow">0</h3>
-                    </div>
-                    <div class="bg-amber-50 text-amber-600 p-3 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg></div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-rose-600 font-bold">🔴 يحتاج تدخل عاجل</p>
-                        <h3 class="text-2xl font-black text-rose-700 mt-1" id="kpi-red">0</h3>
-                    </div>
-                    <div class="bg-rose-50 text-rose-600 p-3 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
-                </div>
-            </div>
+ <section id="tab-guidance" class="tab space-y-4">
+  <div class="panel p-5 space-y-3"><h2 class="font-extrabold">المساعد الإرشادي</h2><p class="small">تحليل مساعد مبني على بيانات السجل، والتوصيات للمراجعة والاعتماد من الموجه الطلابي.</p><select id="guidanceSelect" class="field" onchange="renderGuidance()"><option value="">اختاري طالباً/ة</option></select><div id="guidanceResult" class="space-y-3"><p class="small">اختاري سجلاً لعرض التحليل والتوصيات.</p></div></div>
+ </section>
 
-            <!-- Charts Section -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-                    <h3 class="text-sm font-bold text-slate-700 mb-4">توزيع الحالات حسب مؤشر الخطورة</h3>
-                    <div class="h-64 flex justify-center"><canvas id="riskPieChart"></canvas></div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-                    <h3 class="text-sm font-bold text-slate-700 mb-4">توزيع الطلاب حسب المراحل والصفوف</h3>
-                    <div class="h-64 flex justify-center"><canvas id="gradesBarChart"></canvas></div>
-                </div>
-            </div>
+ <section id="tab-plans" class="tab space-y-4">
+  <div class="panel p-5 flex flex-wrap justify-between items-center gap-2"><div><h2 class="font-extrabold">خطط التدخل والمتابعة</h2><p class="small">توثيق الأهداف والإجراءات والمسؤول والنتائج.</p></div><button class="btn btn-primary no-print" onclick="openPlanForm()">＋ إضافة خطة</button></div>
+  <div class="panel overflow-hidden"><div class="overflow-x-auto"><table><thead><tr><th>الطالب/ة</th><th>الهدف</th><th>الإجراء</th><th>المسؤول</th><th>تاريخ المتابعة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="plansBody"></tbody></table></div></div>
+ </section>
 
-            <!-- Priority Cases Table -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                <div class="p-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
-                    <h3 class="text-sm font-bold text-slate-800">الحالات ذات الأولوية (تحتاج متابعة أو تدخل عاجل)</h3>
-                    <span class="text-xs text-slate-500" id="priority-count">0 حالات</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-right text-xs">
-                        <thead class="bg-slate-100 text-slate-600 font-bold">
-                            <tr>
-                                <th class="p-3">الرقم</th>
-                                <th class="p-3">اسم الطالب/ة</th>
-                                <th class="p-3">الصف والفصل</th>
-                                <th class="p-3">مؤشر الخطر</th>
-                                <th class="p-3">التصنيف</th>
-                                <th class="p-3">الإجراء مقترح</th>
-                            </tr>
-                        </thead>
-                        <tbody id="priority-tbody" class="divide-y divide-slate-100">
-                            <tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد بيانات مستوردة بعد. قم برفع ملف الإكسل أو تحميل البيانات التجريبية.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+ <section id="tab-reports" class="tab space-y-4">
+  <div class="panel p-5 space-y-3"><h2 class="font-extrabold">التقارير</h2><div class="flex flex-wrap gap-2 no-print"><button class="btn btn-light" onclick="makeReport('all')">تقرير شامل</button><button class="btn btn-light" onclick="makeReport('urgent')">الحالات العاجلة</button><button class="btn btn-light" onclick="makeReport('absence')">الغياب المتكرر</button><button class="btn btn-light" onclick="makeReport('stable')">الحالات المستقرة</button><button class="btn btn-primary" onclick="window.print()">طباعة التقرير</button></div><div id="reportArea" class="pt-3"><p class="small">اختاري نوع التقرير لعرضه.</p></div></div>
+ </section>
 
-        <!-- TAB 2: IMPORT -->
-        <div id="tab-import" class="tab-content space-y-6">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
-                <h2 class="text-base font-bold text-slate-800">استيراد بيانات الطلاب من ملف Excel</h2>
-                <p class="text-xs text-slate-500">قم برفع ملف Excel (XLSX / XLS) لتحديث اللوحة والمؤشرات بشكل فوري.</p>
-                
-                <div class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:bg-slate-50 transition cursor-pointer relative">
-                    <input type="file" id="excel-file-input" accept=".xlsx, .xls" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleExcelUpload(event)">
-                    <div class="flex flex-col items-center justify-center space-y-2">
-                        <svg class="w-12 h-12 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                        <p class="text-sm font-bold text-slate-700">اضغط لاختيار ملف Excel أو سحب وإفلاته هنا</p>
-                        <p class="text-xs text-slate-400">يدعم صيغ XLSX, XLS</p>
-                    </div>
-                </div>
+ <section id="tab-settings" class="tab space-y-4">
+  <div class="panel p-5 space-y-4"><h2 class="font-extrabold">الإعدادات والصلاحيات</h2><div class="bg-amber-50 p-3 rounded-lg text-sm leading-7">ملاحظة أمنية: اختيار الدور هنا ينظم واجهة الاستخدام فقط، ولا يُعد تسجيل دخول آمناً؛ لأن التطبيق يعمل محلياً داخل المتصفح ولا يحتوي على خادم مصادقة. لا تضعي بيانات حساسة أو تستخدميه كبديل لنظام مدرسي معتمد.</div>
+   <div class="grid md:grid-cols-2 gap-4"><div class="border rounded-xl p-4"><h3 class="font-bold mb-2">صلاحيات الموجه الطلابي</h3><ul class="small leading-7 list-disc pr-5"><li>إضافة وتعديل وحذف سجلات الطلاب.</li><li>استيراد وتصدير البيانات.</li><li>عرض المساعد الإرشادي واعتماد التوصيات.</li><li>إنشاء خطط التدخل وتحديثها.</li></ul></div><div class="border rounded-xl p-4"><h3 class="font-bold mb-2">صلاحيات مديرة المدرسة</h3><ul class="small leading-7 list-disc pr-5"><li>عرض لوحة المؤشرات.</li><li>عرض سجل الطلاب والتقارير.</li><li>الاطلاع على خطط المتابعة.</li><li>لا يمكنها تعديل السجلات أو حذفها من هذه الواجهة.</li></ul></div></div>
+   <div><h3 class="font-bold mb-2">حدود مؤشر المتابعة</h3><p class="small mb-2">تُستخدم الحدود كتنبيه تنظيمي فقط، ويجب مراجعتها وفق السياسات المعتمدة في المدرسة.</p><div class="grid sm:grid-cols-2 gap-3"><label class="text-sm">بداية يحتاج متابعة<input id="yellowThreshold" type="number" min="1" max="99" class="field mt-1" value="25"></label><label class="text-sm">بداية مراجعة عاجلة<input id="redThreshold" type="number" min="2" max="100" class="field mt-1" value="55"></label></div><button class="btn btn-primary mt-3 no-print" onclick="saveSettings()">حفظ الإعدادات</button></div>
+   <div class="border-t pt-4"><button class="btn btn-danger no-print" onclick="clearAll()">مسح جميع البيانات من هذا المتصفح</button></div>
+  </div>
+ </section>
+</main>
+<footer class="text-center small py-5">لوحة المؤشرات الذكية – التوجيه الطلابي © 2026</footer>
 
-                <div class="flex justify-between items-center pt-2 flex-wrap gap-2">
-                    <button onclick="downloadSmartTemplate()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow">
-                        <span>📥 تحميل قالب إكسل تجريبي</span>
-                    </button>
-                    <span id="import-status" class="text-xs font-bold text-slate-500">لم يتم اختيار ملف</span>
-                </div>
-            </div>
-        </div>
+<!-- Student modal -->
+<div class="modal-back" id="studentModal"><div class="modal">
+ <div class="flex justify-between items-center mb-4"><h2 class="font-extrabold" id="studentModalTitle">إضافة سجل طالب/ة</h2><button onclick="closeModal('studentModal')" class="btn btn-light">إغلاق ✕</button></div>
+ <form id="studentForm" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+  <input type="hidden" id="editId">
+  <label class="text-sm">الرقم التعريفي<input id="fId" class="field mt-1" required></label>
+  <label class="text-sm">اسم الطالب/ة<input id="fName" class="field mt-1" required></label>
+  <label class="text-sm">المرحلة<select id="fStage" class="field mt-1"><option>الطفولة المبكرة</option><option>المرحلة الابتدائية</option></select></label>
+  <label class="text-sm">الصف أو المستوى<input id="fGrade" class="field mt-1" placeholder="مثال: الصف الأول / المستوى الثاني"></label>
+  <label class="text-sm">الفصل<input id="fSection" class="field mt-1" placeholder="أ"></label>
+  <label class="text-sm">أيام الغياب<input id="fAbs" type="number" min="0" class="field mt-1" value="0"></label>
+  <label class="text-sm">مرات التأخر<input id="fLate" type="number" min="0" class="field mt-1" value="0"></label>
+  <label class="text-sm">مؤشرات السلوك الإيجابي<input id="fPositive" type="number" min="0" class="field mt-1" value="0"></label>
+  <label class="text-sm">ملاحظات سلوكية تحتاج متابعة<input id="fBehavior" type="number" min="0" class="field mt-1" value="0"></label>
+  <label class="text-sm">متوسط التحصيل (اختياري)<input id="fAvg" type="number" min="0" max="100" class="field mt-1" placeholder="من 100"></label>
+  <label class="text-sm sm:col-span-2">ملاحظات المعلم/ة<textarea id="fNotes" class="field mt-1" rows="2"></textarea></label>
+  <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 pt-2"><button type="button" class="btn btn-light" onclick="closeModal('studentModal')">إلغاء</button><button class="btn btn-primary" type="submit">حفظ السجل</button></div>
+ </form>
+</div></div>
 
-        <!-- TAB 3: STUDENTS -->
-        <div id="tab-students" class="tab-content space-y-6">
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-wrap gap-4 items-center justify-between">
-                <h2 class="text-base font-bold text-slate-800">سجل الطلاب والطالبات الشامل</h2>
-                <div class="flex gap-2">
-                    <input type="text" id="search-input" placeholder="بحث بالاسم أو الرقم..." oninput="filterStudentsTable()" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs w-64 focus:outline-none focus:border-primary-500">
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-right text-xs">
-                        <thead class="bg-slate-100 text-slate-600 font-bold">
-                            <tr>
-                                <th class="p-3">الرقم</th>
-                                <th class="p-3">اسم الطالب/ة</th>
-                                <th class="p-3">المرحلة</th>
-                                <th class="p-3">الصف</th>
-                                <th class="p-3">الفصل</th>
-                                <th class="p-3">الغياب</th>
-                                <th class="p-3">التأخر</th>
-                                <th class="p-3">مؤشر الخطر</th>
-                                <th class="p-3">التصنيف</th>
-                                <th class="p-3">الإجراءات</th>
-                            </tr>
-                        </thead>
-                        <tbody id="students-tbody" class="divide-y divide-slate-100">
-                            <tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد بيانات متاحة.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<!-- Plan modal -->
+<div class="modal-back" id="planModal"><div class="modal" style="max-width:650px">
+ <div class="flex justify-between mb-4"><h2 class="font-extrabold" id="planTitle">إضافة خطة متابعة</h2><button class="btn btn-light" onclick="closeModal('planModal')">إغلاق ✕</button></div>
+ <form id="planForm" class="grid sm:grid-cols-2 gap-3">
+  <input type="hidden" id="planId">
+  <label class="text-sm sm:col-span-2">الطالب/ة<select id="planStudent" class="field mt-1" required></select></label>
+  <label class="text-sm sm:col-span-2">الهدف<input id="planGoal" class="field mt-1" required></label>
+  <label class="text-sm sm:col-span-2">الإجراء المقترح<textarea id="planAction" class="field mt-1" rows="2" required></textarea></label>
+  <label class="text-sm">المسؤول<input id="planOwner" class="field mt-1" value="الموجه الطلابي"></label>
+  <label class="text-sm">تاريخ المتابعة<input id="planDate" type="date" class="field mt-1"></label>
+  <label class="text-sm">حالة الخطة<select id="planStatus" class="field mt-1"><option>مقترحة</option><option>قيد التنفيذ</option><option>مكتملة</option><option>تحتاج تحديثاً</option></select></label>
+  <label class="text-sm">نتيجة المتابعة<input id="planOutcome" class="field mt-1"></label>
+  <div class="sm:col-span-2 flex justify-end gap-2"><button type="button" class="btn btn-light" onclick="closeModal('planModal')">إلغاء</button><button class="btn btn-primary">حفظ الخطة</button></div>
+ </form>
+</div></div>
 
-        <!-- TAB 4: GUIDANCE -->
-        <div id="tab-guidance" class="tab-content space-y-6">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
-                <h2 class="text-base font-bold text-slate-800">المساعد الإرشادي ووضع خطة التدخل</h2>
-                <p class="text-xs text-slate-500">اختر طالباً من القائمة أدناه لعرض ملخص الحالة والمساعد الإرشادي المخصص:</p>
-                
-                <div class="flex gap-3 items-center">
-                    <select id="guidance-student-select" onchange="renderGuidanceDetails()" class="px-3 py-2 border border-slate-200 rounded-xl text-xs flex-grow focus:outline-none focus:border-primary-500">
-                        <option value="">-- اختر طالباً أو طالبة للمتابعة --</option>
-                    </select>
-                </div>
-
-                <div id="guidance-content-area" class="mt-6 space-y-6 border-t pt-6 border-slate-100">
-                    <p class="text-center text-slate-400 py-8">الرجاء اختيار طالب/ة لعرض المساعد الإرشادي وخطة التدخل.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 5: REPORTS -->
-        <div id="tab-reports" class="tab-content space-y-6">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
-                <h2 class="text-base font-bold text-slate-800">مركز التقارير والتصدير</h2>
-                <p class="text-xs text-slate-500">إنشاء وتصدير تقارير التوجيه الطلابي الشاملة:</p>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <button onclick="generateReport('all')" class="p-4 bg-primary-50 hover:bg-primary-100 text-primary-800 rounded-xl text-xs font-bold transition text-right border border-primary-200">
-                        📊 تقرير شامل لحالات المدرسة
-                    </button>
-                    <button onclick="generateReport('urgent')" class="p-4 bg-rose-50 hover:bg-rose-100 text-rose-800 rounded-xl text-xs font-bold transition text-right border border-rose-200">
-                        🚨 تقرير حالات التدخل العاجل
-                    </button>
-                    <button onclick="generateReport('absent')" class="p-4 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl text-xs font-bold transition text-right border border-amber-200">
-                        📋 تقرير الغياب والتأخر المتكرر
-                    </button>
-                </div>
-
-                <div id="report-output-area" class="mt-6 bg-slate-50 p-6 rounded-2xl border border-slate-200 text-xs text-slate-700 space-y-4">
-                    <p class="text-center text-slate-400">اختر نوع التقرير أعلاه لعرضه وطباعته.</p>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-100 py-4 mt-auto">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
-            لوحة المؤشرات الذكية للطلاب والطالبات – التوجيه الطلابي © 2026
-        </div>
-    </footer>
-
-    <!-- JavaScript Application Logic -->
-    <script>
-        let globalData = {
-            students: [],
-            attendance: [],
-            grades: [],
-            kgRatings: [],
-            notes: [],
-            plans: []
-        };
-
-        let chartsInstance = { pie: null, bar: null };
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => {
-                el.classList.remove('active');
-                el.style.display = 'none';
-            });
-            const target = document.getElementById('tab-' + tabId);
-            if(target) {
-                target.classList.add('active');
-                target.style.display = 'block';
-            }
-            if(tabId === 'dashboard') updateDashboard();
-            if(tabId === 'students') renderStudentsTable();
-            if(tabId === 'guidance') populateGuidanceDropdown();
-        }
-
-        // Initialize default tab
-        window.onload = function() {
-            switchTab('dashboard');
-        };
-
-        function loadDemoData() {
-            const firstNames = ["نورة", "سارة", "لمى", "جود", "ريم", "شهد", "غادة", "أروى", "هند", "مها", "ليان", "تالا", "دانة", "حلا", "رزان"];
-            const familyNames = ["القحطاني", "العتيبي", "الشمري", "الدوسري", "الحربي", "الغامدي", "الزهراني", "المالكي", "الشهري", "العنزي"];
-            const grades = ["الصف الأول", "الصف الثاني", "الصف الثالث", "الصف الرابع", "الصف الخامس", "الصف السادس"];
-            
-            globalData.students = [];
-            for(let i=1; i<=50; i++) {
-                let id = 1000 + i;
-                let name = firstNames[i % firstNames.length] + " " + familyNames[i % familyNames.length];
-                let stage = "المرحلة الابتدائية";
-                let grade = grades[i % grades.length];
-                let section = ["أ", "ب", "ج"][i % 3];
-                let abs = i % 7 === 0 ? 6 : (i % 3 === 0 ? 2 : 0);
-                let late = i % 5 === 0 ? 4 : 1;
-                let beh = i % 10 === 0 ? 2 : 0;
-                let avg = 70 + (i * 3) % 28;
-                let risk = Math.min(100, (abs * 12) + (late * 5) + (beh * 25) + Math.max(0, (85 - avg) * 1.5));
-                risk = Math.round(risk);
-                let status = risk >= 55 ? "🔴 يحتاج تدخل عاجل" : (risk >= 25 ? "🟡 يحتاج متابعة" : "🟢 طبيعي");
-
-                globalData.students.push({ id, name, stage, grade, section, abs, late, beh, avg, risk, status });
-            }
-            updateDashboard();
-            alert("تم تحميل البيانات التجريبية بنجاح!");
-        }
-
-        function resetAllData() {
-            globalData = { students: [], attendance: [], grades: [], kgRatings: [], notes: [], plans: [] };
-            updateDashboard();
-            alert("تم مسح البيانات.");
-        }
-
-        function updateDashboard() {
-            const total = globalData.students.length;
-            const green = globalData.students.filter(s => s.status.includes('طبيعي')).length;
-            const yellow = globalData.students.filter(s => s.status.includes('متابعة')).length;
-            const red = globalData.students.filter(s => s.status.includes('عاجل')).length;
-
-            document.getElementById('kpi-total').innerText = total;
-            document.getElementById('kpi-green').innerText = green;
-            document.getElementById('kpi-yellow').innerText = yellow;
-            document.getElementById('kpi-red').innerText = red;
-            document.getElementById('db-subtitle').innerText = `إجمالي الطلاب المسجلين: ${total} | التوجيه الطلابي`;
-
-            const priority = globalData.students.filter(s => !s.status.includes('طبيعي'));
-            document.getElementById('priority-count').innerText = `${priority.length} حالات`;
-            
-            const tbody = document.getElementById('priority-tbody');
-            if(priority.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد حالات ذات أولوية حالياً.</td></tr>`;
-            } else {
-                tbody.innerHTML = priority.map(s => `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-3 font-bold">${s.id}</td>
-                        <td class="p-3 font-bold">${s.name}</td>
-                        <td class="p-3">${s.grade} (${s.section})</td>
-                        <td class="p-3 font-bold">${s.risk}%</td>
-                        <td class="p-3"><span class="px-2 py-1 rounded-full text-[10px] font-bold ${s.status.includes('عاجل') ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${s.status}</span></td>
-                        <td class="p-3 text-slate-500">مراجعة السجل وتفعيل خطة التدخل</td>
-                    </tr>
-                `).join('');
-            }
-
-            renderCharts(green, yellow, red);
-        }
-
-        function renderCharts(g, y, r) {
-            const ctxPie = document.getElementById('riskPieChart').getContext('2d');
-            if(chartsInstance.pie) chartsInstance.pie.destroy();
-            chartsInstance.pie = new Chart(ctxPie, {
-                type: 'pie',
-                data: {
-                    labels: ['طبيعي', 'يحتاج متابعة', 'تدخل عاجل'],
-                    datasets: [{ data: [g, y, r], backgroundColor: ['#10B981', '#F59E0B', '#EF4444'] }]
-                },
-                options: { responsive: true, maintainAspectRatio: false }
-            });
-
-            const ctxBar = document.getElementById('gradesBarChart').getContext('2d');
-            if(chartsInstance.bar) chartsInstance.bar.destroy();
-            chartsInstance.bar = new Chart(ctxBar, {
-                type: 'bar',
-                data: {
-                    labels: ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'],
-                    datasets: [{ label: 'عدد الطلاب', data: [12, 15, 10, 18, 14, 16], backgroundColor: '#7C3AED' }]
-                },
-                options: { responsive: true, maintainAspectRatio: false }
-            });
-        }
-
-        function renderStudentsTable() {
-            const tbody = document.getElementById('students-tbody');
-            const search = document.getElementById('search-input').value.toLowerCase();
-            const filtered = globalData.students.filter(s => s.name.toLowerCase().includes(search) || String(s.id).includes(search));
-
-            if(filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد سجلات مطابقة للبحث.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(s => `
-                <tr class="hover:bg-slate-50">
-                    <td class="p-3 font-bold">${s.id}</td>
-                    <td class="p-3 font-bold">${s.name}</td>
-                    <td class="p-3">${s.stage}</td>
-                    <td class="p-3">${s.grade}</td>
-                    <td class="p-3">${s.section}</td>
-                    <td class="p-3">${s.abs || 0}</td>
-                    <td class="p-3">${s.late || 0}</td>
-                    <td class="p-3 font-bold">${s.risk}%</td>
-                    <td class="p-3"><span class="px-2 py-1 rounded-full text-[10px] font-bold ${s.status.includes('عاجل') ? 'bg-rose-100 text-rose-700' : (s.status.includes('متابعة') ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}">${s.status}</span></td>
-                    <td class="p-3"><button onclick="selectStudentForGuidance(${s.id})" class="text-primary-600 font-bold hover:underline">المساعد الإرشادي</button></td>
-                </tr>
-            `).join('');
-        }
-
-        function populateGuidanceDropdown() {
-            const select = document.getElementById('guidance-student-select');
-            select.innerHTML = `<option value="">-- اختر طالباً أو طالبة للمتابعة --</option>` + globalData.students.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.grade} ${s.section}) [${s.status}]</option>`).join('');
-        }
-
-        function selectStudentForGuidance(id) {
-            switchTab('guidance');
-            document.getElementById('guidance-student-select').value = id;
-            renderGuidanceDetails();
-        }
-
-        function renderGuidanceDetails() {
-            const id = document.getElementById('guidance-student-select').value;
-            const area = document.getElementById('guidance-content-area');
-            if(!id) {
-                area.innerHTML = `<p class="text-center text-slate-400 py-8">الرجاء اختيار طالب/ة لعرض المساعد الإرشادي وخطة التدخل.</p>`;
-                return;
-            }
-            const s = globalData.students.find(x => x.id == id);
-            if(!s) return;
-
-            area.innerHTML = `
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <div class="flex justify-between items-center flex-wrap gap-2">
-                        <h3 class="font-bold text-slate-800 text-sm">ملخص حالة الطالب/ة: ${s.name}</h3>
-                        <span class="px-3 py-1 rounded-full text-xs font-bold ${s.status.includes('عاجل') ? 'bg-rose-100 text-rose-700' : (s.status.includes('متابعة') ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}">${s.status} (مؤشر الخطر: ${s.risk}%)</span>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                        <div class="bg-white p-2.5 rounded-lg border">أيام الغياب: <span class="font-bold">${s.abs || 0}</span></div>
-                        <div class="bg-white p-2.5 rounded-lg border">مرات التأخر: <span class="font-bold">${s.late || 0}</span></div>
-                        <div class="bg-white p-2.5 rounded-lg border">متوسط التحصيل: <span class="font-bold">${s.avg || 'غير متوفر'}</span></div>
-                        <div class="bg-white p-2.5 rounded-lg border">الصف والفصل: <span class="font-bold">${s.grade} (${s.section})</span></div>
-                    </div>
-                </div>
-
-                <div class="space-y-3">
-                    <h4 class="font-bold text-slate-800 text-xs">خطوات التعامل المقترحة من التوجيه الطلابي:</h4>
-                    <ul class="list-disc list-inside text-xs space-y-1.5 text-slate-600 bg-white p-4 rounded-xl border">
-                        <li>مراجعة سجل الحضور والتأكد من الأعذار الموثقة إن وجدت.</li>
-                        <li>عقد مقابلة إرشادية فردية مع الطالب/ة لفهم الأسباب والدوافع.</li>
-                        <li>التواصل الهاتفي مع ولي الأمر للتنسيق المشترك وحل المعوقات.</li>
-                        <li>إعداد خطة دعم تربوي وتعليمي ومتابعة النتائج أسبوعياً.</li>
-                    </ul>
-                </div>
-
-                <div class="bg-primary-50 p-4 rounded-xl border border-primary-100 space-y-3">
-                    <h4 class="font-bold text-primary-900 text-xs">مسودة التواصل المقترحة مع ولي الأمر:</h4>
-                    <textarea class="w-full h-24 p-3 bg-white border border-primary-200 rounded-lg text-xs text-slate-700 focus:outline-none">السلام عليكم ولي أمر الطالب/ة الكريم (${s.name}). نود التنسيق معكم في التوجيه الطلابي بخصوص متابعة الأداء الدراسي والانتظام لضمان تميزه وتفوقه. نسعد بزيارتكم أو اتصالكم.</textarea>
-                    <button onclick="alert('تم نسخ مسودة الرسالة بنجاح!')" class="bg-primary-700 hover:bg-primary-800 text-white px-4 py-2 rounded-lg text-xs font-bold">نسخ الرسالة</button>
-                </div>
-            `;
-        }
-
-        function generateReport(type) {
-            const area = document.getElementById('report-output-area');
-            let title = type === 'all' ? 'تقرير شامل لحالات المدرسة' : (type === 'urgent' ? 'تقرير حالات التدخل العاجل' : 'تقرير الغياب والتأخر المتكرر');
-            let data = globalData.students;
-            if(type === 'urgent') data = data.filter(s => s.status.includes('عاجل'));
-            if(type === 'absent') data = data.filter(s => (s.abs || 0) > 3);
-
-            area.innerHTML = `
-                <div class="flex justify-between items-center border-b pb-3 flex-wrap gap-2">
-                    <h3 class="font-bold text-slate-800 text-sm">${title}</h3>
-                    <button onclick="window.print()" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ طباعة التقرير</button>
-                </div>
-                <p class="text-xs text-slate-500">عدد السجلات في التقرير: ${data.length} طالب/ة | التوجيه الطلابي</p>
-                <div class="overflow-x-auto max-h-96">
-                    <table class="w-full text-right text-xs bg-white rounded-lg border">
-                        <thead class="bg-slate-100 font-bold">
-                            <tr>
-                                <th class="p-2">الرقم</th>
-                                <th class="p-2">الاسم</th>
-                                <th class="p-2">الصف</th>
-                                <th class="p-2">الغياب</th>
-                                <th class="p-2">مؤشر الخطر</th>
-                                <th class="p-2">الحالة</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y">
-                            ${data.map(s => `<tr><td class="p-2">${s.id}</td><td class="p-2 font-bold">${s.name}</td><td class="p-2">${s.grade}</td><td class="p-2">${s.abs || 0}</td><td class="p-2 font-bold">${s.risk}%</td><td class="p-2">${s.status}</td></tr>`).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        function downloadSmartTemplate() {
-            let wb = XLSX.utils.book_new();
-            let ws_data = [["الرقم_التعريفي", "اسم_الطالبة", "المرحلة_التعليمية", "الصف_أو_المستوى", "الفصل_الصفي", "أيام_الغياب", "مرات_التأخر"]];
-            for(let i=1; i<=10; i++) {
-                ws_data.push([1000+i, "طالبة تجريبية " + i, "المرحلة الابتدائية", "الصف الأول", "أ", i%3, i%2]);
-            }
-            let ws = XLSX.utils.aoa_to_sheet(ws_data);
-            XLSX.utils.book_append_sheet(wb, ws, "بيانات_الطالبات");
-            XLSX.writeFile(wb, "قالب_لوحة_المؤشرات_الذكية.xlsx");
-        }
-
-        function handleExcelUpload(e) {
-            const file = e.target.files[0];
-            if(!file) return;
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                try {
-                    const data = new Uint8Array(evt.target.result);
-                    const workbook = XLSX.read(data, {type: 'array'});
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const json = XLSX.utils.sheet_to_json(worksheet);
-                    
-                    if(json.length > 0) {
-                        globalData.students = json.map((row, idx) => ({
-                            id: row['الرقم_التعريفي'] || (1001 + idx),
-                            name: row['اسم_الطالبة'] || row['اسم_الطالب'] || 'طالب ' + (idx+1),
-                            stage: row['المرحلة_التعليمية'] || 'المرحلة الابتدائية',
-                            grade: row['الصف_أو_المستوى'] || 'الصف الأول',
-                            section: row['الفصل_الصفي'] || 'أ',
-                            abs: parseInt(row['أيام_الغياب'] || 0),
-                            late: parseInt(row['مرات_التأخر'] || 0),
-                            risk: Math.floor(Math.random() * 60),
-                            status: "🟢 طبيعي"
-                        }));
-                        document.getElementById('import-status').innerText = `تم استيراد ${globalData.students.length} سجل بنجاح!`;
-                        updateDashboard();
-                        alert(`تم استيراد ${globalData.students.length} سجل بنجاح!`);
-                        switchTab('dashboard');
-                    }
-                } catch(err) {
-                    alert("حدث خطأ أثناء قراءة ملف الإكسل. تأكد من صحة بنية الملف.");
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-    </script>
+<script>
+const KEY='smart_guidance_v2';
+let state={students:[],plans:[],settings:{yellow:25,red:55}};
+let riskChart=null,gradeChart=null,currentRole='counselor';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>String(Date.now())+Math.random().toString(16).slice(2,7);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...x};if(!Array.isArray(state.students))state.students=[];if(!Array.isArray(state.plans))state.plans=[];}catch(e){console.warn(e)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function score(s){
+ let points=0;
+ points+=Math.min(40,(Number(s.abs)||0)*6);
+ points+=Math.min(15,(Number(s.late)||0)*3);
+ points+=Math.min(20,(Number(s.behavior)||0)*10);
+ if(s.avg!==''&&s.avg!=null&&Number(s.avg)<60)points+=Math.min(25,(60-Number(s.avg))*0.8);
+ return Math.max(0,Math.min(100,Math.round(points)));
+}
+function classification(s){const n=score(s);if(n>=Number(state.settings.red||55))return 'red';if(n>=Number(state.settings.yellow||25))return 'yellow';return 'green'}
+function statusText(c){return c==='red'?'يحتاج مراجعة عاجلة':c==='yellow'?'يحتاج متابعة':'طبيعي – مستقر'}
+function recommendation(s){let a=[];if(+s.abs>=3)a.push('مراجعة سجل الغياب والتحقق من الأعذار والأسباب.');if(+s.late>=3)a.push('بحث أسباب التأخر ووضع إجراء داعم للانتظام.');if(+s.behavior>0)a.push('مراجعة الملاحظات السلوكية وفهم سياقها قبل تحديد الإجراء.');if(s.avg!==''&&s.avg!=null&&+s.avg<60)a.push('تحديد المواد المتأثرة ووضع دعم تعليمي مناسب.');return a.length?a.join(' '):'الاستمرار في التعزيز الإيجابي والمتابعة الوقائية الدورية.'}
+function persistRender(){save();renderAll()}
+function renderAll(){renderDashboard();renderStudents();populateSelects();renderPlans();renderGuidance()}
+function showTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));$('tab-'+name).classList.add('active');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='dashboard')renderDashboard()}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('roleSelect').addEventListener('change',e=>{currentRole=e.target.value;applyRole();});
+function applyRole(){const principal=currentRole==='principal';$('welcome').textContent=principal?'مرحباً، مديرة المدرسة':'مرحباً، الموجه الطلابي';document.querySelectorAll('[data-counselor]').forEach(x=>x.style.display=principal?'none':'');document.querySelectorAll('.nav-btn').forEach(b=>{if(principal&&['import','guidance','settings'].includes(b.dataset.tab))b.style.display='none';else b.style.display=''});if(principal&&['import','guidance','settings'].includes(document.querySelector('.tab.active')?.id?.replace('tab-','')))showTab('dashboard');}
+function showRoleInfo(){alert('الموجه: إدارة السجلات والاستيراد والخطط والمساعد الإرشادي. المديرة: الاطلاع على المؤشرات والسجلات والتقارير والخطط. تنبيه: هذا تبديل واجهة وليس حماية أمنية حقيقية؛ لا يمكن ضمان سرية الأدوار داخل ملف HTML محلي.')}
+function renderDashboard(){
+ const counts={green:0,yellow:0,red:0};state.students.forEach(s=>counts[classification(s)]++);
+ $('kTotal').textContent=state.students.length;$('kGreen').textContent=counts.green;$('kYellow').textContent=counts.yellow;$('kRed').textContent=counts.red;
+ const pr=state.students.filter(s=>classification(s)!=='green');$('priorityCount').textContent=pr.length+' سجل';
+ $('priorityBody').innerHTML=pr.length?pr.map(s=>`<tr><td>${esc(s.id)}</td><td class="font-bold">${esc(s.name)}</td><td>${esc(s.grade||'')}</td><td>${+s.abs||0}</td><td>${score(s)}%</td><td><span class="badge ${classification(s)}">${statusText(classification(s))}</span></td><td>${esc(recommendation(s))}</td></tr>`).join(''):'<tr><td colspan="7" class="text-center small p-5">لا توجد حالات ذات أولوية مسجلة.</td></tr>';
+ $('positiveMessage').textContent=counts.green?'أحسنتم! المؤشرات الحالية تُظهر '+counts.green+' حالة مستقرة. نثمّن الانتظام والجهود الإيجابية، ونشجع على مواصلة الاجتهاد والمحافظة على هذا المستوى.':'ستظهر رسائل التعزيز هنا عند وجود سجلات مصنفة مستقرة.';
+ if(typeof Chart!=='undefined'){
+  if(riskChart)riskChart.destroy();riskChart=new Chart($('riskChart'),{type:'doughnut',data:{labels:['طبيعي','متابعة','مراجعة عاجلة'],datasets:[{data:[counts.green,counts.yellow,counts.red],backgroundColor:['#36a879','#e4ad39','#d85b67']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+  const grades=[...new Set(state.students.map(s=>s.grade||'غير محدد'))];if(gradeChart)gradeChart.destroy();gradeChart=new Chart($('gradeChart'),{type:'bar',data:{labels:grades,datasets:[{label:'عدد الطلاب',data:grades.map(g=>state.students.filter(s=>(s.grade||'غير محدد')===g).length),backgroundColor:'#8c70b4'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+ }
+}
+function renderStudents(){
+ const q=($('search')?.value||'').trim().toLowerCase(),st=$('filterStage')?.value||'',gr=$('filterGrade')?.value||'',cl=$('filterStatus')?.value||'';
+ const list=state.students.filter(s=>(!q||String(s.id).toLowerCase().includes(q)||String(s.name).toLowerCase().includes(q))&&(!st||s.stage===st)&&(!gr||s.grade===gr)&&(!cl||classification(s)===cl));
+ $('studentsBody').innerHTML=list.length?list.map(s=>`<tr><td>${esc(s.id)}</td><td class="font-bold">${esc(s.name)}</td><td>${esc(s.stage||'')}</td><td>${esc(s.grade||'')}</td><td>${esc(s.section||'')}</td><td>${+s.abs||0}</td><td>${+s.late||0}</td><td>${score(s)}%</td><td><span class="badge ${classification(s)}">${statusText(classification(s))}</span></td><td><div class="flex gap-1"><button class="btn btn-light !p-2" onclick="editStudent('${encodeURIComponent(s.id)}')">تعديل</button><button class="btn btn-light !p-2" onclick="viewStudent('${encodeURIComponent(s.id)}')">ملف</button><button class="btn btn-danger !p-2" onclick="deleteStudent('${encodeURIComponent(s.id)}')">حذف</button></div></td></tr>`).join(''):'<tr><td colspan="10" class="text-center small p-5">لا توجد سجلات مطابقة.</td></tr>';
+ const grades=[...new Set(state.students.map(s=>s.grade).filter(Boolean))];const old=$('filterGrade').value;$('filterGrade').innerHTML='<option value="">كل الصفوف والمستويات</option>'+grades.map(g=>`<option>${esc(g)}</option>`).join('');$('filterGrade').value=grades.includes(old)?old:'';
+}
+function openStudentForm(id=null){
+ if(currentRole!=='counselor')return alert('هذه الصلاحية متاحة للموجه الطلابي.');
+ $('studentForm').reset();$('editId').value='';$('fAbs').value=0;$('fLate').value=0;$('fPositive').value=0;$('fBehavior').value=0;$('studentModalTitle').textContent=id?'تعديل سجل طالب/ة':'إضافة سجل طالب/ة';
+ if(id!==null){const s=state.students.find(x=>String(x.id)===String(id));if(!s)return;$('editId').value=s.id;$('fId').value=s.id;$('fId').disabled=true;$('fName').value=s.name;$('fStage').value=s.stage;$('fGrade').value=s.grade;$('fSection').value=s.section;$('fAbs').value=s.abs||0;$('fLate').value=s.late||0;$('fPositive').value=s.positive||0;$('fBehavior').value=s.behavior||0;$('fAvg').value=s.avg??'';$('fNotes').value=s.notes||'';}else{$('fId').disabled=false;}
+ $('studentModal').classList.add('show');
+}
+function closeModal(id){$(id).classList.remove('show')}
+$('studentForm').addEventListener('submit',e=>{e.preventDefault();if(currentRole!=='counselor')return;const id=$('fId').value.trim();if(!id)return alert('أدخلي الرقم التعريفي.');const edit=$('editId').value;const duplicate=state.students.some(s=>String(s.id)===id&&String(s.id)!==String(edit));if(duplicate)return alert('الرقم التعريفي موجود مسبقاً.');const obj={id,name:$('fName').value.trim(),stage:$('fStage').value,grade:$('fGrade').value.trim(),section:$('fSection').value.trim(),abs:Math.max(0,+$('fAbs').value||0),late:Math.max(0,+$('fLate').value||0),positive:Math.max(0,+$('fPositive').value||0),behavior:Math.max(0,+$('fBehavior').value||0),avg:$('fAvg').value===''?'':Math.max(0,Math.min(100,+$('fAvg').value)),notes:$('fNotes').value.trim(),updatedAt:new Date().toISOString()};if(!obj.name)return alert('أدخلي اسم الطالب/ة.');if(edit){const i=state.students.findIndex(s=>String(s.id)===String(edit));state.students[i]={...state.students[i],...obj}}else state.students.push(obj);closeModal('studentModal');persistRender();});
+function editStudent(id){openStudentForm(decodeURIComponent(id))}
+function deleteStudent(id){if(currentRole!=='counselor')return alert('هذه الصلاحية متاحة للموجه الطلابي.');id=decodeURIComponent(id);if(!confirm('هل أنت متأكدة من حذف السجل؟'))return;state.students=state.students.filter(s=>String(s.id)!==id);persistRender()}
+function viewStudent(id){const s=state.students.find(x=>String(x.id)===decodeURIComponent(id));if(!s)return;alert(`الملف الفردي\nالاسم: ${s.name}\nالرقم: ${s.id}\nالمرحلة: ${s.stage}\nالصف: ${s.grade}\nالفصل: ${s.section}\nالغياب: ${s.abs||0}\nالتأخر: ${s.late||0}\nالتحصيل: ${s.avg||'غير متوفر'}\nالمؤشر: ${score(s)}%\nالتصنيف: ${statusText(classification(s))}\nملاحظات: ${s.notes||'لا توجد'}`)}
+function populateSelects(){const opts='<option value="">اختاري طالباً/ة</option>'+state.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} – ${esc(s.id)}</option>`).join('');$('guidanceSelect').innerHTML=opts;$('planStudent').innerHTML=opts}
+function renderGuidance(){const id=$('guidanceSelect').value;const s=state.students.find(x=>String(x.id)===String(id));if(!s){$('guidanceResult').innerHTML='<p class="small">اختاري سجلاً لعرض التحليل والتوصيات.</p>';return}const c=classification(s);let message=c==='green'?'🌷 أحسنت! مؤشراتك الحالية إيجابية وتعكس اهتماماً وانتظاماً. نعتز بجهودك، ونتمنى لك دوام النجاح والتميز.':c==='yellow'?'نثق بقدرتك على التحسن. سنعمل معاً على معرفة ما تحتاجه من دعم، وخطوة صغيرة منتظمة تصنع فرقاً.':'نرغب في دعمك وفهم ما تواجهه، وسنعمل معك بهدوء وبالتعاون مع الأسرة للوصول إلى أفضل دعم مناسب.';$('guidanceResult').innerHTML=`<div class="rounded-xl p-4 ${c==='green'?'bg-green-50':c==='yellow'?'bg-amber-50':'bg-rose-50'}"><div class="flex justify-between flex-wrap gap-2"><b>${esc(s.name)}</b><span class="badge ${c}">${statusText(c)}</span></div><div class="text-2xl font-extrabold mt-2">${score(s)}%</div><p class="small">مؤشر تنبيهي داخلي، وليس تشخيصاً أو حكماً على الطالب/ة.</p></div><div class="panel p-4"><b class="text-sm">ملخص المؤشرات</b><p class="text-sm leading-8 mt-2">الغياب: ${+s.abs||0} | التأخر: ${+s.late||0} | ملاحظات السلوك: ${+s.behavior||0} | متوسط التحصيل: ${s.avg===''||s.avg==null?'غير متوفر':s.avg}</p><p class="text-sm leading-7">${esc(s.notes||'لا توجد ملاحظات مسجلة.')}</p></div><div class="panel p-4"><b class="text-sm">التوصيات المقترحة للموجه</b><p class="text-sm leading-8 mt-2">${esc(recommendation(s))}</p><p class="small mt-2">تُراجع التوصيات في ضوء ظروف الطالب/ة والمعلومات الموثقة قبل اعتماد أي إجراء.</p></div><div class="panel p-4"><b class="text-sm">رسالة إيجابية / داعمة قابلة للتعديل</b><textarea id="messageText" class="field mt-2" rows="4">${esc(message)}</textarea><button class="btn btn-primary mt-2 no-print" onclick="copyMessage()">نسخ الرسالة</button></div><div class="no-print"><button class="btn btn-primary" onclick="openPlanForm('${encodeURIComponent(s.id)}')">إنشاء خطة متابعة لهذا السجل</button></div>`}
+function copyMessage(){const t=$('messageText').value;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>alert('تم نسخ الرسالة.')).catch(()=>fallbackCopy(t))}else fallbackCopy(t)}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('تم نسخ الرسالة.')}
+function openPlanForm(id=null){if(currentRole!=='counselor')return alert('هذه الصلاحية متاحة للموجه الطلابي.');$('planForm').reset();$('planId').value='';$('planOwner').value='الموجه الطلابي';$('planTitle').textContent='إضافة خطة متابعة';populateSelects();if(id){$('planStudent').value=decodeURIComponent(id)}$('planModal').classList.add('show')}
+$('planForm').addEventListener('submit',e=>{e.preventDefault();const p={id:$('planId').value||uid(),studentId:$('planStudent').value,goal:$('planGoal').value.trim(),action:$('planAction').value.trim(),owner:$('planOwner').value.trim(),date:$('planDate').value,status:$('planStatus').value,outcome:$('planOutcome').value.trim()};const i=state.plans.findIndex(x=>x.id===p.id);if(i>=0)state.plans[i]=p;else state.plans.push(p);closeModal('planModal');persistRender()});
+function renderPlans(){$('plansBody').innerHTML=state.plans.length?state.plans.map(p=>{const s=state.students.find(x=>String(x.id)===String(p.studentId));return `<tr><td>${esc(s?.name||'سجل غير موجود')}</td><td>${esc(p.goal)}</td><td>${esc(p.action)}</td><td>${esc(p.owner)}</td><td>${esc(p.date||'—')}</td><td>${esc(p.status)}</td><td><button class="btn btn-light !p-2" onclick="editPlan('${p.id}')">تعديل</button> <button class="btn btn-danger !p-2" onclick="deletePlan('${p.id}')">حذف</button></td></tr>`}).join(''):'<tr><td colspan="7" class="text-center small p-5">لا توجد خطط متابعة.</td></tr>'}
+function editPlan(id){if(currentRole!=='counselor')return alert('غير مسموح.');const p=state.plans.find(x=>x.id===id);if(!p)return;openPlanForm();$('planId').value=p.id;$('planStudent').value=p.studentId;$('planGoal').value=p.goal;$('planAction').value=p.action;$('planOwner').value=p.owner;$('planDate').value=p.date;$('planStatus').value=p.status;$('planOutcome').value=p.outcome||'';$('planTitle').textContent='تعديل خطة المتابعة'}
+function deletePlan(id){if(currentRole!=='counselor')return alert('غير مسموح.');if(confirm('حذف الخطة؟')){state.plans=state.plans.filter(p=>p.id!==id);persistRender()}}
+function makeReport(type){let a=[...state.students];if(type==='urgent')a=a.filter(s=>classification(s)==='red');if(type==='absence')a=a.filter(s=>(+s.abs||0)>=3);if(type==='stable')a=a.filter(s=>classification(s)==='green');const title={all:'التقرير الشامل',urgent:'تقرير الحالات التي تحتاج مراجعة عاجلة',absence:'تقرير الغياب المتكرر',stable:'تقرير الحالات المستقرة'}[type];$('reportArea').innerHTML=`<h3 class="font-bold mb-2">${title}</h3><p class="small mb-3">عدد السجلات: ${a.length} | تاريخ التقرير: ${new Date().toLocaleDateString('ar-SA')}</p><div class="overflow-x-auto"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>المرحلة</th><th>الصف</th><th>الغياب</th><th>التأخر</th><th>المؤشر</th><th>التصنيف</th></tr></thead><tbody>${a.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.stage)}</td><td>${esc(s.grade)}</td><td>${+s.abs||0}</td><td>${+s.late||0}</td><td>${score(s)}%</td><td>${statusText(classification(s))}</td></tr>`).join('')}</tbody></table></div>`}
+function downloadTemplate(){if(typeof XLSX==='undefined')return alert('مكتبة Excel غير متاحة؛ تحققي من اتصال الإنترنت.');const rows=[['الرقم_التعريفي','اسم_الطالبة','المرحلة_التعليمية','الصف_أو_المستوى','الفصل_الصفي','أيام_الغياب','مرات_التأخر','مؤشرات_السلوك','متوسط_التحصيل','ملاحظات_المعلم'],['1001','اسم تجريبي','المرحلة الابتدائية','الصف الأول','أ',0,0,0,90,'']];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'بيانات الطلاب');XLSX.writeFile(wb,'قالب_بيانات_الطلاب.xlsx')}
+function importExcel(){if(currentRole!=='counselor')return alert('غير مسموح.');const file=$('excelFile').files[0];if(!file)return alert('اختاري ملفاً أولاً.');if(typeof XLSX==='undefined')return alert('تعذر تحميل مكتبة Excel.');const reader=new FileReader();reader.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});let added=0,updated=0;rows.forEach((r,i)=>{const id=String(r['الرقم_التعريفي']||r['الرقم']||'').trim();const name=String(r['اسم_الطالبة']||r['اسم_الطالب']||r['الاسم']||'').trim();if(!id||!name)return;const obj={id,name,stage:r['المرحلة_التعليمية']||'المرحلة الابتدائية',grade:r['الصف_أو_المستوى']||'',section:r['الفصل_الصفي']||'',abs:+(r['أيام_الغياب']||0),late:+(r['مرات_التأخر']||0),positive:+(r['مؤشرات_إيجابية']||0),behavior:+(r['مؤشرات_السلوك']||0),avg:r['متوسط_التحصيل']===''?'':+(r['متوسط_التحصيل']||0),notes:r['ملاحظات_المعلم']||''};const ix=state.students.findIndex(s=>String(s.id)===id);if(ix>=0){state.students[ix]={...state.students[ix],...obj};updated++}else{state.students.push(obj);added++}});persistRender();$('importStatus').textContent=`اكتمل الاستيراد: ${added} سجل جديد، و${updated} سجل محدث. السجلات غير المكتملة تم تجاوزها.`;alert($('importStatus').textContent)}catch(err){alert('تعذر قراءة الملف. تأكدي من أسماء الأعمدة وصيغة الملف.')}};reader.readAsArrayBuffer(file)}
+function exportBackup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});downloadBlob(blob,'نسخة_احتياطية_للتوجيه.json')}
+function restoreBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.students)||!Array.isArray(x.plans))throw Error();if(!confirm('ستُستبدل البيانات الحالية بمحتوى النسخة. هل تريدين المتابعة؟'))return;state={...state,...x};persistRender();alert('تمت استعادة النسخة.')}catch(err){alert('ملف النسخة غير صالح.')}};r.readAsText(f)}
+function exportStudentsCSV(){const cols=['id','name','stage','grade','section','abs','late','positive','behavior','avg','notes'];const lines=[cols.join(','),...state.students.map(s=>cols.map(k=>'"'+String(s[k]??'').replace(/"/g,'""')+'"').join(','))];downloadBlob(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),'سجل_الطلاب.csv')}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function saveSettings(){const y=+$('yellowThreshold').value,r=+$('redThreshold').value;if(y<1||r<=y||r>100)return alert('اجعلي حد المتابعة أقل من حد المراجعة العاجلة، وبحد أقصى 100.');state.settings={yellow:y,red:r};persistRender();alert('تم حفظ الإعدادات.')}
+function clearAll(){if(currentRole!=='counselor')return alert('هذه الصلاحية متاحة للموجه الطلابي.');if(confirm('سيتم حذف جميع سجلات الطلاب والخطط من هذا المتصفح. هل أنت متأكدة؟')){state={students:[],plans:[],settings:{yellow:25,red:55}};persistRender();}}
+load();$('yellowThreshold').value=state.settings.yellow||25;$('redThreshold').value=state.settings.red||55;applyRole();renderAll();
+</script>
 </body>
 </html>
